@@ -6,3 +6,4 @@ alembic
 greenlet
 pyjwt
 pwdlib[argon2]
+cryptography
