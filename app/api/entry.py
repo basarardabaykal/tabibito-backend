@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends
 
+from app.api.deps import get_current_user
+from app.models.user import User
 from app.schemas.entry import EntryCreate, EntryDelete, EntryUpdate
 from app.services.entry import EntryService, get_entry_service
 
@@ -8,7 +10,9 @@ router = APIRouter()
 
 @router.post("/entry")
 async def create_entry(
-    entry_in: EntryCreate, service: EntryService = Depends(get_entry_service)
+    entry_in: EntryCreate,
+    service: EntryService = Depends(get_entry_service),
+    current_user: User = Depends(get_current_user),
 ):
     await service.create_entry(entry_in)
     return "Succesfully created an entry."
