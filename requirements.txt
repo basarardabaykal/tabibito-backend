@@ -4,3 +4,7 @@ SQLAlchemy
 asyncpg
 alembic
 greenlet
+pyjwt
+pwdlib[argon2]
+cryptography
+python-multipart

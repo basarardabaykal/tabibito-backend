@@ -5,6 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.results import DetailedResult
+from app.core.security import hash_password
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.user import UserCreate
@@ -22,9 +23,22 @@ class UserService:
             data=list(result.all()),
         )
 
+    async def read_user(self, id: int):
+        user = await self.db.get(User, id)
+        return (
+            DetailedResult[User](
+                is_successful=True,
+                message="Successfully retrieved the user.",
+                data=user,
+            ),
+        )
+
     async def create_user(self, user_in: UserCreate):
         new_user = User(
-            email=user_in.email, created_at=datetime.now(), updated_at=datetime.now()
+            email=user_in.email,
+            created_at=datetime.now(),
+            updated_at=datetime.now(),
+            hashed_password=hash_password(user_in.password),
         )
         self.db.add(new_user)
         await self.db.commit()
