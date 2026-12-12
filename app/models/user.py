@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from enum import Enum
 from typing import TYPE_CHECKING
 
 from sqlalchemy import String
@@ -10,6 +11,11 @@ from app.db.base import AbstractBaseModel
 if TYPE_CHECKING:
     from app.models.comment import Comment
     from app.models.entry import Entry
+
+
+class Role(str, Enum):
+    USER = "user"
+    ADMIN = "admin"
 
 
 class User(AbstractBaseModel):
@@ -24,3 +30,4 @@ class User(AbstractBaseModel):
     created_comments: Mapped[list[Comment]] = relationship(
         "Comment", back_populates="created_by"
     )
+    role: Mapped[Role] = mapped_column(String(50), default=Role.USER, nullable=False)
