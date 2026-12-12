@@ -25,7 +25,7 @@ async def read_entries(service: EntryService = Depends(get_entry_service)):
     return result
 
 
-@router.get("/entry/{id}")
+@router.get("/entries/{id}")
 async def read_entry(id: int, service: EntryService = Depends(get_entry_service)):
     result = await service.read_entry(id)
 

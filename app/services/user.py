@@ -23,6 +23,16 @@ class UserService:
             data=list(result.all()),
         )
 
+    async def read_user(self, id: int):
+        user = await self.db.get(User, id)
+        return (
+            DetailedResult[User](
+                is_successful=True,
+                message="Successfully retrieved the user.",
+                data=user,
+            ),
+        )
+
     async def create_user(self, user_in: UserCreate):
         new_user = User(
             email=user_in.email,
