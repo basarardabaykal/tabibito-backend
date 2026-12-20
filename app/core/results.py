@@ -2,7 +2,6 @@ from dataclasses import dataclass
 
 
 @dataclass
-class DetailedResult[T]:
-    is_successful: bool
-    message: str
+class SuccessResult[T]:
+    detail: str
     data: T | None = None

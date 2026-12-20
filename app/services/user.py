@@ -4,7 +4,7 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.results import DetailedResult
+from app.core.results import SuccessResult
 from app.db.session import get_db
 from app.models.user import User
 from app.schemas.user import UserCreate
@@ -16,9 +16,8 @@ class UserService:
 
     async def read_users(self):
         result = await self.db.scalars(select(User))
-        return DetailedResult[list[User]](
-            is_successful=True,
-            message="Successfully retrieved all users.",
+        return SuccessResult[list[User]](
+            detail="Successfully retrieved all users.",
             data=list(result.all()),
         )
 

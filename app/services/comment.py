@@ -4,7 +4,7 @@ from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.results import DetailedResult
+from app.core.results import SuccessResult
 from app.db.session import get_db
 from app.models.comment import Comment
 from app.schemas.comment import CommentCreate, CommentDelete, CommentUpdate
@@ -28,18 +28,15 @@ class CommentService:
     async def read_comments(self):
         result = await self.db.scalars(select(Comment))
 
-        return DetailedResult[list[Comment]](
-            is_successful=True,
-            message="Successfully retrieved all comments.",
+        return SuccessResult[list[Comment]](
+            detail="Successfully retrieved all comments.",
             data=list(result.all()),
         )
 
     async def update_comment(self, comment_in: CommentUpdate):
         comment_to_update = await self.db.get(Comment, comment_in.id)
         if not comment_to_update:
-            return DetailedResult[None](
-                is_successful=False, message="No comment with the given id found."
-            )
+            return SuccessResult[None](detail="No comment with the given id found.")
 
         update_data = comment_in.model_dump(exclude_defaults=True)
         for key, value in update_data.items():
@@ -50,9 +47,7 @@ class CommentService:
     async def delete_comment(self, comment_in: CommentDelete):
         comment_to_delete = await self.db.get(Comment, comment_in.id)
         if not comment_to_delete:
-            return DetailedResult[None](
-                is_successful=False, message="No comment with the given id found."
-            )
+            return SuccessResult[None](detail="No comment with the given id found.")
 
         await self.db.delete(comment_to_delete)
         await self.db.commit()
