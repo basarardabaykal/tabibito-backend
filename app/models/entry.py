@@ -16,7 +16,7 @@ class Entry(AbstractBaseModel):
 
     title: Mapped[str] = mapped_column(String(256))
     content: Mapped[str] = mapped_column(Text)
-    created_by_id: Mapped[int] = mapped_column(
+    created_by_id: Mapped[int | None] = mapped_column(
         ForeignKey("users.id", ondelete="SET NULL")
     )
     created_by: Mapped["User"] = relationship(back_populates="created_entries")

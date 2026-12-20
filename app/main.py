@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.auth import router as auth_router
 from app.api.comment import router as comment_router
 from app.api.entry import router as entry_router
 from app.api.user import router as user_router
@@ -18,3 +19,4 @@ app.add_middleware(
 app.include_router(entry_router)
 app.include_router(user_router)
 app.include_router(comment_router)
+app.include_router(auth_router)
