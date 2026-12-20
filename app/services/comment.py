@@ -24,6 +24,11 @@ class CommentService:
 
         self.db.add(new_comment)
         await self.db.commit()
+        await self.db.refresh(new_comment)
+
+        return SuccessResult[Comment](
+            detail="Successfully created the comment.", data=new_comment
+        )
 
     async def read_comments(self):
         result = await self.db.scalars(select(Comment))
@@ -43,6 +48,11 @@ class CommentService:
             setattr(comment_to_update, key, value)
 
         await self.db.commit()
+        await self.db.refresh(comment_to_update)
+
+        return SuccessResult[Comment](
+            detail="Successfully updated the comment.", data=comment_to_update
+        )
 
     async def delete_comment(self, comment_in: CommentDelete):
         comment_to_delete = await self.db.get(Comment, comment_in.id)
@@ -51,6 +61,8 @@ class CommentService:
 
         await self.db.delete(comment_to_delete)
         await self.db.commit()
+
+        return SuccessResult[None](detail="Successfully deleted the comment.")
 
 
 def get_comment_service(db: AsyncSession = Depends(get_db)):

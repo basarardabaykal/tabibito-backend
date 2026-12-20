@@ -27,6 +27,11 @@ class UserService:
         )
         self.db.add(new_user)
         await self.db.commit()
+        await self.db.refresh(new_user)
+
+        return SuccessResult[User](
+            detail="Successfully created the user.", data=new_user
+        )
 
 
 def get_user_service(db: AsyncSession = Depends(get_db)):

@@ -10,21 +10,19 @@ router = APIRouter()
 async def create_entry(
     entry_in: EntryCreate, service: EntryService = Depends(get_entry_service)
 ):
-    await service.create_entry(entry_in)
-    return "Succesfully created an entry."
+    result = await service.create_entry(entry_in)
+    return result
 
 
 @router.get("/entries")
 async def read_entries(service: EntryService = Depends(get_entry_service)):
     result = await service.read_entries()
-
     return result
 
 
 @router.get("/entry/{id}")
 async def read_entry(id: int, service: EntryService = Depends(get_entry_service)):
     result = await service.read_entry(id)
-
     return result
 
 
@@ -32,13 +30,13 @@ async def read_entry(id: int, service: EntryService = Depends(get_entry_service)
 async def update_entry(
     entry_in: EntryUpdate, service: EntryService = Depends(get_entry_service)
 ):
-    await service.update_entry(entry_in)
-    return "Successfully updated given entry."
+    result = await service.update_entry(entry_in)
+    return result
 
 
 @router.delete("/entry")
 async def delete_entry(
     entry_in: EntryDelete, service: EntryService = Depends(get_entry_service)
 ):
-    await service.delete_entry(entry_in)
-    return "Successfuly deleted given entry."
+    result = await service.delete_entry(entry_in)
+    return result

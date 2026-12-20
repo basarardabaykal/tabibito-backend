@@ -9,7 +9,6 @@ router = APIRouter()
 @router.get("/users")
 async def read_users(service: UserService = Depends(get_user_service)):
     result = await service.read_users()
-
     return result
 
 
@@ -17,5 +16,5 @@ async def read_users(service: UserService = Depends(get_user_service)):
 async def create_user(
     user_in: UserCreate, service: UserService = Depends(get_user_service)
 ):
-    await service.create_user(user_in)
-    return "Succesfully created a user."
+    result = await service.create_user(user_in)
+    return result

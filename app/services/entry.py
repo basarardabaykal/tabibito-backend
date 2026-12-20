@@ -25,6 +25,11 @@ class EntryService:
 
         self.db.add(new_entry)
         await self.db.commit()
+        await self.db.refresh(new_entry)
+
+        return SuccessResult[Entry](
+            detail="Successfully created the entry.", data=new_entry
+        )
 
     async def read_entries(self):
         entries = await self.db.scalars(select(Entry))
@@ -52,6 +57,11 @@ class EntryService:
             setattr(entry_to_update, key, value)
 
         await self.db.commit()
+        await self.db.refresh(entry_to_update)
+
+        return SuccessResult[Entry](
+            detail="Successfully updated the entry.", data=entry_to_update
+        )
 
     async def delete_entry(self, entry_in: EntryDelete):
         entry_to_delete = await self.db.get(Entry, entry_in.id)
@@ -60,6 +70,8 @@ class EntryService:
 
         await self.db.delete(entry_to_delete)
         await self.db.commit()
+
+        return SuccessResult[None](detail="Successfully deleted the entry.")
 
 
 def get_entry_service(db: AsyncSession = Depends(get_db)) -> EntryService:
