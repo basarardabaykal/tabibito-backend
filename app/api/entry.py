@@ -14,21 +14,19 @@ async def create_entry(
     service: EntryService = Depends(get_entry_service),
     current_user: User = Depends(require_role(Role.ADMIN)),
 ):
-    await service.create_entry(entry_in)
-    return "Succesfully created an entry."
+    result = await service.create_entry(entry_in)
+    return result
 
 
 @router.get("/entries")
 async def read_entries(service: EntryService = Depends(get_entry_service)):
     result = await service.read_entries()
-
     return result
 
 
 @router.get("/entries/{id}")
 async def read_entry(id: int, service: EntryService = Depends(get_entry_service)):
     result = await service.read_entry(id)
-
     return result
 
 
@@ -38,8 +36,8 @@ async def update_entry(
     service: EntryService = Depends(get_entry_service),
     current_user: User = Depends(require_role(Role.ADMIN)),
 ):
-    await service.update_entry(entry_in)
-    return "Successfully updated given entry."
+    result = await service.update_entry(entry_in)
+    return result
 
 
 @router.delete("/entry")
@@ -48,5 +46,5 @@ async def delete_entry(
     service: EntryService = Depends(get_entry_service),
     current_user: User = Depends(require_role(Role.ADMIN)),
 ):
-    await service.delete_entry(entry_in)
-    return "Successfuly deleted given entry."
+    result = await service.delete_entry(entry_in)
+    return result

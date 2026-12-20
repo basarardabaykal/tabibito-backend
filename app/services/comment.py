@@ -1,10 +1,10 @@
 from datetime import datetime
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.results import DetailedResult
+from app.core.results import SuccessResult
 from app.db.session import get_db
 from app.models.comment import Comment
 from app.schemas.comment import CommentCreate, CommentDelete, CommentUpdate
@@ -24,21 +24,26 @@ class CommentService:
 
         self.db.add(new_comment)
         await self.db.commit()
+        await self.db.refresh(new_comment)
+
+        return SuccessResult[Comment](
+            detail="Successfully created the comment.", data=new_comment
+        )
 
     async def read_comments(self):
         result = await self.db.scalars(select(Comment))
 
-        return DetailedResult[list[Comment]](
-            is_successful=True,
-            message="Successfully retrieved all comments.",
+        return SuccessResult[list[Comment]](
+            detail="Successfully retrieved all comments.",
             data=list(result.all()),
         )
 
     async def update_comment(self, comment_in: CommentUpdate):
         comment_to_update = await self.db.get(Comment, comment_in.id)
         if not comment_to_update:
-            return DetailedResult[None](
-                is_successful=False, message="No comment with the given id found."
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No comment with the given id found.",
             )
 
         update_data = comment_in.model_dump(exclude_defaults=True)
@@ -46,16 +51,24 @@ class CommentService:
             setattr(comment_to_update, key, value)
 
         await self.db.commit()
+        await self.db.refresh(comment_to_update)
+
+        return SuccessResult[Comment](
+            detail="Successfully updated the comment.", data=comment_to_update
+        )
 
     async def delete_comment(self, comment_in: CommentDelete):
         comment_to_delete = await self.db.get(Comment, comment_in.id)
         if not comment_to_delete:
-            return DetailedResult[None](
-                is_successful=False, message="No comment with the given id found."
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No comment with the given id found.",
             )
 
         await self.db.delete(comment_to_delete)
         await self.db.commit()
+
+        return SuccessResult[None](detail="Successfully deleted the comment.")
 
 
 def get_comment_service(db: AsyncSession = Depends(get_db)):
