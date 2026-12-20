@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,7 +41,10 @@ class CommentService:
     async def update_comment(self, comment_in: CommentUpdate):
         comment_to_update = await self.db.get(Comment, comment_in.id)
         if not comment_to_update:
-            return SuccessResult[None](detail="No comment with the given id found.")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No comment with the given id found.",
+            )
 
         update_data = comment_in.model_dump(exclude_defaults=True)
         for key, value in update_data.items():
@@ -57,7 +60,10 @@ class CommentService:
     async def delete_comment(self, comment_in: CommentDelete):
         comment_to_delete = await self.db.get(Comment, comment_in.id)
         if not comment_to_delete:
-            return SuccessResult[None](detail="No comment with the given id found.")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No comment with the given id found.",
+            )
 
         await self.db.delete(comment_to_delete)
         await self.db.commit()

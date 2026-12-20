@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -41,6 +41,11 @@ class EntryService:
 
     async def read_entry(self, id: int):
         entry = await self.db.get(Entry, id)
+        if not entry:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No entry with the given id found.",
+            )
 
         return SuccessResult[Entry](
             detail="Successfully retrieved the entry.",
@@ -50,7 +55,10 @@ class EntryService:
     async def update_entry(self, entry_in: EntryUpdate):
         entry_to_update = await self.db.get(Entry, entry_in.id)
         if not entry_to_update:
-            return SuccessResult[None]("No entry with the given id found.")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No entry with the given id found.",
+            )
 
         update_data = entry_in.model_dump(exclude_defaults=True)
         for key, value in update_data.items():
@@ -66,7 +74,10 @@ class EntryService:
     async def delete_entry(self, entry_in: EntryDelete):
         entry_to_delete = await self.db.get(Entry, entry_in.id)
         if not entry_to_delete:
-            return SuccessResult[None]("No entry with the given id found.")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="No entry with the given id found.",
+            )
 
         await self.db.delete(entry_to_delete)
         await self.db.commit()
